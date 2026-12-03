@@ -4,7 +4,7 @@
   "defaultDestination": "wwwroot/vendors/[Name]",
   "libraries": [
     {
-      "library": "shepherd.js@15.3.0",
+      "library": "shepherd.js@16.0.0",
       "files": [ "dist/js/shepherd.mjs", "dist/css/*.css" ]
     }
   ]
