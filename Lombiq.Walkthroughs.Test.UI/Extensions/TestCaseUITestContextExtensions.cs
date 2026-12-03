@@ -15,7 +15,9 @@ public static class TestCaseUITestContextExtensions
     private static readonly By _byShepherdTarget = By.ClassName(_shepherdTargetClass).OfAnyVisibility();
     private static readonly By _byShepherdTargetNotBody = By.CssSelector("*:not(body)." + _shepherdTargetClass).OfAnyVisibility();
     // Just a selector on .shepherd-button-primary is not enough to find the button for some reason.
-    private static readonly By _nextButtonBy = By.XPath("//button[contains(@class, 'shepherd-button-primary') and not(@id)]");
+    private static readonly By _nextButtonBy = By.XPath(
+        "//dialog[contains(@class, 'shepherd-element') and not(@hidden)]" +
+        "//button[contains(@class, 'shepherd-button-primary') and not(@id)]");
 
     public static async Task TestWalkthroughsBehaviorAsync(this UITestContext context)
     {
@@ -61,8 +63,8 @@ public static class TestCaseUITestContextExtensions
 
         Task AssertStepAsync(string header, string text, bool assertShepherdTargetIsNotBody = true)
         {
-            context.Get(By.CssSelector(".shepherd-header")).Text.ShouldContain(header);
-            context.Get(By.CssSelector(".shepherd-text")).Text.ShouldContain(text);
+            context.Get(By.CssSelector(".shepherd-element:not([hidden]) .shepherd-header")).Text.ShouldContain(header);
+            context.Get(By.CssSelector(".shepherd-element:not([hidden]) .shepherd-text")).Text.ShouldContain(text);
             context.Exists(GetShepherdTargetBy(assertShepherdTargetIsNotBody));
             return context.AssertLogsAsync();
         }
@@ -90,7 +92,8 @@ public static class TestCaseUITestContextExtensions
             context.DoWithRetriesUntilUrlChangeOrFailAsync(() => context.ClickOnWithScriptAsync(_nextButtonBy));
 
         Task ClickOnBackButtonAsync() =>
-            context.ClickReliablyOnAndWaitUntilUrlChangeAsync(By.CssSelector(".shepherd-button-secondary"));
+            context.ClickReliablyOnAndWaitUntilUrlChangeAsync(
+                By.CssSelector(".shepherd-element:not([hidden]) .shepherd-button-secondary"));
 
         By GetShepherdTargetBy(bool assertShepherdTargetIsNotBody = true) =>
             assertShepherdTargetIsNotBody ? _byShepherdTargetNotBody : _byShepherdTarget;
@@ -316,7 +319,7 @@ public static class TestCaseUITestContextExtensions
                 // highlighted in the browser. Its buttons can't be clicked with ClickReliablyAsync() so we need to do this.
                 await AssertStepAsync("Managing the menu", "You can choose between multiple types of menu items.");
                 var originalUri = context.GetCurrentUri();
-                context.Get(By.XPath("//button[contains(@class, 'shepherd-button-primary') and not(@id)]")).Click();
+                context.Get(_nextButtonBy).Click();
                 context.DoWithRetriesOrFail(() => context.GetCurrentUri() != originalUri);
                 await AssertStepAndClickShepherdTargetAsync("Managing the menu", "For now, let's go with the Link Menu Item one.");
             });
