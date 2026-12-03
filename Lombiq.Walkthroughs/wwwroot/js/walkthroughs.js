@@ -1062,14 +1062,6 @@ jQuery(($) => {
                         id: 'creating_article_published',
                         when: {
                             show() {
-                                // Fix potentially broken redirect that sometimes happens exclusively when Shepherd is enabled.
-                                if (window.location.href.includes('ContentTypes/List')) {
-                                    window.location.href = window.location.href.replace(
-                                        /ContentTypes\/List.*/,
-                                        'Contents/ContentItems/Article?shepherdTour=orchardCoreAdminWalkthrough&' +
-                                        'shepherdStep=creating_article_published');
-                                }
-
                                 if ($('.validation-summary-errors').length) {
                                     deleteWalkthroughCookies();
                                     Shepherd.activeTour.back();
@@ -3867,9 +3859,23 @@ jQuery(($) => {
         const walkthroughCookies = getWalkthroughCookies();
         const walkthroughSelectorButton = $('#walkthrough-selector-button');
 
-        if (queryParams.shepherdTour &&
+        const useQueryStep = queryParams.shepherdTour &&
             queryParams.shepherdStep &&
-            walkthroughCookies.ignoreQueryStepCookieValue !== queryParams.shepherdStep) {
+            walkthroughCookies.ignoreQueryStepCookieValue !== queryParams.shepherdStep;
+        const resumeTour = useQueryStep ? queryParams.shepherdTour : walkthroughCookies.walkthroughCookieValue;
+        const resumeStep = useQueryStep ? queryParams.shepherdStep : walkthroughCookies.walkthroughStepCookieValue;
+
+        if (resumeTour === 'orchardCoreAdminWalkthrough' &&
+            resumeStep === 'creating_article_published' &&
+            window.location.href.includes('ContentTypes/List')) {
+            window.location.href = window.location.href.replace(
+                /ContentTypes\/List.*/,
+                'Contents/ContentItems/Article?shepherdTour=orchardCoreAdminWalkthrough&' +
+                'shepherdStep=creating_article_published');
+            return;
+        }
+
+        if (useQueryStep) {
             const currentTour = walkthroughs[queryParams.shepherdTour];
             currentTour.start();
             currentTour.show(queryParams.shepherdStep);
