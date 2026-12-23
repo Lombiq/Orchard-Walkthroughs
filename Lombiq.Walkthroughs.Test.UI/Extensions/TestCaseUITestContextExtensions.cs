@@ -389,7 +389,7 @@ public static class TestCaseUITestContextExtensions
                 await AssertStepAndClickNextAsync(
                     "Media management", "This is the media library.", assertShepherdTargetIsNotBody: false);
                 // The .shepherd-target element is hidden until a hover.
-                context.Driver.ShouldNotBeNull().Perform(actions => actions.MoveToElement(context.Get(_byShepherdTarget.Hidden())));
+                context.Driver.Perform(actions => actions.MoveToElement(context.Get(_byShepherdTarget.Hidden())));
                 await AssertStepAndClickNextAsync("Media management", "You can edit the files' names, delete, and view them.");
                 await AssertStepAndClickNextAsync("Media management", "You can see the different folders here");
                 await AssertStepAndClickNextAsync("Media management", "You can filter files by their name here.");
