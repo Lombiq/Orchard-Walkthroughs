@@ -63,8 +63,8 @@ public static class TestCaseUITestContextExtensions
 
         Task AssertStepAsync(string header, string text, bool assertShepherdTargetIsNotBody = true)
         {
-            context.Get(By.CssSelector(".shepherd-element:not([hidden]) .shepherd-header")).Text.ShouldContain(header);
-            context.Get(By.CssSelector(".shepherd-element:not([hidden]) .shepherd-text")).Text.ShouldContain(text);
+            context.GetText(By.CssSelector(".shepherd-element:not([hidden]) .shepherd-header")).ShouldContain(header);
+            context.GetText(By.CssSelector(".shepherd-element:not([hidden]) .shepherd-text")).ShouldContain(text);
             context.Exists(GetShepherdTargetBy(assertShepherdTargetIsNotBody));
             return context.AssertLogsAsync();
         }
