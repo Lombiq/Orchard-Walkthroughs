@@ -95,7 +95,7 @@ public static class TestCaseUITestContextExtensions
             context.ClickReliablyOnAndWaitUntilUrlChangeAsync(
                 By.CssSelector(".shepherd-element:not([hidden]) .shepherd-button-secondary"));
 
-        By GetShepherdTargetBy(bool assertShepherdTargetIsNotBody = true) =>
+        static By GetShepherdTargetBy(bool assertShepherdTargetIsNotBody = true) =>
             assertShepherdTargetIsNotBody ? _byShepherdTargetNotBody : _byShepherdTarget;
 
         void SwitchToLastWindowAndSetDefaultBrowserSize()
