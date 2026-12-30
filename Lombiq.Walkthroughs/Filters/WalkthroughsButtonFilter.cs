@@ -1,8 +1,9 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using OrchardCore.ContentManagement;
 using OrchardCore.DisplayManagement;
 using OrchardCore.DisplayManagement.Layout;
-using OrchardCore.Modules;
 using System.Threading.Tasks;
 
 namespace Lombiq.Walkthroughs.Filters;
@@ -32,14 +33,11 @@ public sealed class WalkthroughsButtonFilter : IAsyncResultFilter
             return;
         }
 
-        var actionRouteController = context.ActionDescriptor.RouteValues["Controller"];
-        var actionRouteValue = context.ActionDescriptor.RouteValues["Action"];
-
         // These are BlogTheme specific.
-        if (actionRouteController.EqualsOrdinalIgnoreCase("Item") &&
-            actionRouteValue.EqualsOrdinalIgnoreCase("Display") &&
-            context.Result is ViewResult viewResult &&
-            ((string)(viewResult.Model as dynamic)?.ContentItem?.ContentType).EqualsOrdinalIgnoreCase("Blog"))
+        if (context.HttpContext.IsContentDisplay() &&
+            context.Result is ViewResult { Model: IShape shape } &&
+            shape.TryGetProperty<ContentItem>(nameof(ContentItem), out var contentItem) &&
+            contentItem.ContentType == "Blog")
         {
             await contentZone.AddAsync(await _shapeFactory.CreateAsync("WalkthroughsButton"), "0");
         }

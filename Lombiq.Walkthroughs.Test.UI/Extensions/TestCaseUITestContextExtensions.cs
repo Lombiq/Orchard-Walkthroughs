@@ -63,8 +63,8 @@ public static class TestCaseUITestContextExtensions
 
         Task AssertStepAsync(string header, string text, bool assertShepherdTargetIsNotBody = true)
         {
-            context.Get(By.CssSelector(".shepherd-element:not([hidden]) .shepherd-header")).Text.ShouldContain(header);
-            context.Get(By.CssSelector(".shepherd-element:not([hidden]) .shepherd-text")).Text.ShouldContain(text);
+            context.GetText(By.CssSelector(".shepherd-element:not([hidden]) .shepherd-header")).ShouldContain(header);
+            context.GetText(By.CssSelector(".shepherd-element:not([hidden]) .shepherd-text")).ShouldContain(text);
             context.Exists(GetShepherdTargetBy(assertShepherdTargetIsNotBody));
             return context.AssertLogsAsync();
         }
@@ -320,7 +320,9 @@ public static class TestCaseUITestContextExtensions
                 await AssertStepAsync("Managing the menu", "You can choose between multiple types of menu items.");
                 var originalUri = context.GetCurrentUri();
                 context.Get(_nextButtonBy).Click();
-                context.DoWithRetriesOrFail(() => context.GetCurrentUri() != originalUri);
+                context.DoWithRetriesOrFail(
+                    () => context.GetCurrentUri() != originalUri,
+                    getCustomMessage: _ => $"Failed to navigate away from {originalUri}.");
                 await AssertStepAndClickShepherdTargetAsync("Managing the menu", "For now, let's go with the Link Menu Item one.");
             });
 
